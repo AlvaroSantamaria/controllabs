@@ -1,13 +1,23 @@
 package com.sena.controllabs.dto;
 
-import java.time.LocalDateTime;
+import com.sena.controllabs.entity.RoomEntity;
+import java.util.UUID;
 
 public record RoomResponse(
-        Long id,
-        String code,
-        String name,
-        Integer totalPcs,
-        String locationBlock,
-        String status,
-        LocalDateTime createdAt
-) {}
+        UUID id,
+        String nombre,
+        String bloque,
+        Integer capacidadPcs,
+        String estado
+) {
+    // Método de fábrica estático: Entity JPA -> DTO Response
+    public static RoomResponse fromEntity(RoomEntity entity) {
+        return new RoomResponse(
+                entity.getId(),
+                entity.getNombre(),
+                entity.getBloque(),
+                entity.getCapacidadPcs(),
+                entity.getEstado().name()
+        );
+    }
+}

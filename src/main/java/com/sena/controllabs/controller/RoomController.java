@@ -2,47 +2,43 @@ package com.sena.controllabs.controller;
 
 import com.sena.controllabs.dto.RoomCreateRequest;
 import com.sena.controllabs.dto.RoomResponse;
+import com.sena.controllabs.entity.RoomEntity;
+import com.sena.controllabs.service.RoomService;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
-import java.time.LocalDateTime;
 import java.util.List;
 
 @RestController
-public class RoomController implements RoomControllerApi {
+@RequestMapping("/rooms")
+public class RoomController {
 
-    @Override
-    public ResponseEntity<List<RoomResponse>> getAllRooms(String block) {
-        RoomResponse sampleRoom = new RoomResponse(
-                101L, "LAB-301", "Laboratorio Redes SENA", 30,
-                block != null ? block : "Bloque A", "DISPONIBLE", LocalDateTime.now()
-        );
-        return ResponseEntity.ok(List.of(sampleRoom));
+    private final RoomService roomService;
+
+    // Solo inyectamos el Servicio, ¡el código queda súper limpio!
+    public RoomController(RoomService roomService) {
+        this.roomService = roomService;
     }
 
-    @Override
-    public ResponseEntity<RoomResponse> getRoomById(Long id) {
-        RoomResponse room = new RoomResponse(
-                id, "LAB-" + id, "Laboratorio Computación " + id, 25,
-                "Bloque B", "DISPONIBLE", LocalDateTime.now()
-        );
-        return ResponseEntity.ok(room);
+    @GetMapping
+    public ResponseEntity<List<RoomResponse>> getAllRooms() {
+        List<RoomResponse> responseList = roomService.findAll()
+                .stream()
+                .map(RoomResponse::fromEntity) // Conversión directa con referencia a método
+                .toList();
+
+        return ResponseEntity.ok(responseList);
     }
 
-    @Override
-    public ResponseEntity<RoomResponse> createRoom(RoomCreateRequest request) {
-        // En esta etapa el Controller construye el Response DTO con estado 201 CREATED
-        RoomResponse createdRoom = new RoomResponse(
-                202L, request.code(), request.name(), request.totalPcs(),
-                request.locationBlock(), "REGISTRADO", LocalDateTime.now()
-        );
-        return ResponseEntity.status(HttpStatus.CREATED).body(createdRoom);
-    }
+    @PostMapping
+    public ResponseEntity<RoomResponse> createRoom(@Valid @RequestBody RoomCreateRequest requestDto) {
+        // 1. Convertimos DTO -> Entity con .toEntity() y guardamos en el Service
+        RoomEntity savedEntity = roomService.save(requestDto.toEntity());
 
-    @Override
-    public ResponseEntity<Void> deleteRoom(Long id) {
-        // HTTP 204 No Content para borrados exitosos sin cuerpo de respuesta
-        return ResponseEntity.noContent().build();
+        // 2. Convertimos Entity -> DTO con RoomResponse.fromEntity(...) y respondemos
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(RoomResponse.fromEntity(savedEntity));
     }
 }

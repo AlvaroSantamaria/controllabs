@@ -5,7 +5,6 @@ import com.sena.controllabs.dto.RoomResponse;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
 import java.util.List;
 
 // El prefijo /api/v1 se configura globalmente en application.properties (spring.mvc.servlet.path=/api/v1)
