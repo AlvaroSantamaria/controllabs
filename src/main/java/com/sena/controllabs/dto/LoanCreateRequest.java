@@ -1,46 +1,35 @@
 package com.sena.controllabs.dto;
 
-import jakarta.validation.constraints.Min;
-import jakarta.validation.constraints.NotBlank;
+import com.sena.controllabs.entity.LoanEntity;
+import com.sena.controllabs.entity.RoomEntity;
+import com.sena.controllabs.entity.UserEntity;
 import jakarta.validation.constraints.NotNull;
-import java.time.LocalDateTime;
+import jakarta.validation.constraints.Positive;
+
+import java.util.UUID;
 
 public record LoanCreateRequest(
-        @NotBlank(message = "El aula es obligatoria")
-        String aula,
+        @NotNull(message = "El roomId es obligatorio")
+        UUID roomId,
 
-        @NotNull(message = "El total de PCs es obligatorio")
-        @Min(value = 1, message = "Debe haber al menos 1 PC registrado")
-        Integer totalPcs,
+        @NotNull(message = "El instructorId es obligatorio")
+        UUID instructorId,
 
-        @NotNull(message = "La cantidad de mouses es obligatoria")
-        @Min(value = 0, message = "El valor no puede ser negativo")
-        Integer mouses,
+        @NotNull(message = "El guardaId es obligatorio")
+        UUID guardaId,
 
-        @NotNull(message = "La cantidad de teclados es obligatoria")
-        @Min(value = 0, message = "El valor no puede ser negativo")
-        Integer teclados,
-
-        @NotNull(message = "La cantidad de cargadores es obligatoria")
-        @Min(value = 0, message = "El valor no puede ser negativo")
-        Integer cargadores,
-
-        @NotNull(message = "La fecha y hora de recibo son obligatorias")
-        LocalDateTime fechaHoraRecibo,
-
-        @NotNull(message = "La cantidad de TVs es obligatoria")
-        @Min(value = 0, message = "El valor no puede ser negativo")
-        Integer tvs,
-
-        @NotNull(message = "El control de TV es obligatorio")
-        Boolean controlTv,
-
-        @NotBlank(message = "El nombre del instructor es obligatorio")
-        String nombreInstructor,
-
-        @NotBlank(message = "El teléfono del instructor es obligatorio")
-        String telefonoInstructor,
-
-        @NotBlank(message = "El nombre del guarda es obligatorio")
-        String nombreGuarda
-) {}
+        @NotNull(message = "El numeroPc es obligatorio")
+        @Positive(message = "El numeroPc debe ser mayor que 0")
+        Integer numeroPc
+) {
+        public LoanEntity toEntity(RoomEntity room, UserEntity instructor, UserEntity guarda) {
+                LoanEntity entity = new LoanEntity();
+                entity.setRoom(room);
+                entity.setInstructor(instructor);
+                entity.setGuarda(guarda);
+                entity.setNumeroPc(this.numeroPc);
+                entity.setEstado(LoanEntity.LoanStatus.PENDIENTE_APROBACION);
+                entity.setAcceptedAt(null);
+                return entity;
+        }
+}

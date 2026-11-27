@@ -31,4 +31,9 @@ public class RoomServiceImpl implements RoomService {
     public RoomEntity save(RoomEntity room) {
         return roomRepository.save(room);
     }
+
+    @Override
+    public void deleteById(UUID id){
+        roomRepository.deleteById(id);
+    }
 }

@@ -31,4 +31,9 @@ public class UserServiceImpl implements UserService {
     public UserEntity save(UserEntity user) {
         return userRepository.save(user);
     }
+
+    @Override
+    public void deleteById(UUID id) {
+        userRepository.deleteById(id);
+    }
 }

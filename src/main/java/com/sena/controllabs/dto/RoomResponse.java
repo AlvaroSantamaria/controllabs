@@ -12,12 +12,19 @@ public record RoomResponse(
 ) {
     // Método de fábrica estático: Entity JPA -> DTO Response
     public static RoomResponse fromEntity(RoomEntity entity) {
+        if (entity == null) {
+            return null;
+        }
+        String estadoValue = entity.getEstado() != null
+                ? entity.getEstado().name()
+                : RoomEntity.RoomStatus.OPERATIVO.name();
+
         return new RoomResponse(
                 entity.getId(),
                 entity.getNombre(),
                 entity.getBloque(),
                 entity.getCapacidadPcs(),
-                entity.getEstado().name()
+                estadoValue
         );
     }
 }

@@ -9,4 +9,5 @@ public interface RoomService {
     List<RoomEntity> findAll();
     Optional<RoomEntity> findById(UUID id);
     RoomEntity save(RoomEntity room);
+    void deleteById(UUID id);
 }
